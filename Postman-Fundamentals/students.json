@@ -1,0 +1,51 @@
+{
+  "students": [
+    {
+      "id": 1,
+      "name": "John",
+      "location": "America",
+      "phone": "1234567890",
+      "courses": [
+        "Java",
+        "Selenium"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Priya",
+      "location": "india",
+      "phone": "9876543210",
+      "courses": [
+        "Python",
+        "API Testing",
+        "Postman"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Alex",
+      "location": "usa",
+      "phone": "5551234567",
+      "courses": [
+        "JavaScript",
+        "Playwright"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Maria",
+      "location": "uk",
+      "phone": "447911123456",
+      "courses": [
+        "RestAssured"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Sam",
+      "location": "canada",
+      "phone": "14165550199",
+      "courses": []
+    }
+  ]
+}

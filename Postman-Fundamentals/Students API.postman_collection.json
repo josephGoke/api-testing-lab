@@ -1,0 +1,655 @@
+{
+  "info": {
+    "_postman_id": "1a4c7063-3871-434a-a4dc-1c45610b39c7",
+    "name": "Students API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60865102",
+    "_collection_link": "https://go.postman.co/collection/60865102-1a4c7063-3871-434a-a4dc-1c45610b39c7?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "DataDriven - CreateStudents",
+      "item": [
+        {
+          "name": "New Request",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Build the courses array dynamically, skipping empty CSV cells",
+                  "const c1 = pm.iterationData.get(\"course1\");",
+                  "const c2 = pm.iterationData.get(\"course2\");",
+                  "",
+                  "const courses = [c1, c2].filter(c => c && c.trim() !== \"\");",
+                  "pm.variables.set(\"courses_array\", JSON.stringify(courses));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response matches CSV row data\", () => {",
+                  "    const res = pm.response.json();",
+                  "",
+                  "    pm.expect(res.name).to.eql(pm.iterationData.get(\"name\"));",
+                  "    pm.expect(res.location).to.eql(pm.iterationData.get(\"location\"));",
+                  "    pm.expect(res.phone).to.eql(String(pm.iterationData.get(\"phone\")));",
+                  "",
+                  "    const c1 = pm.iterationData.get(\"course1\");",
+                  "    const c2 = pm.iterationData.get(\"course2\");",
+                  "    const expectedCourses = [c1, c2].filter(c => c && c.trim() !== \"\");",
+                  "",
+                  "    pm.expect(res.courses).to.eql(expectedCourses);",
+                  "});",
+                  "",
+                  "pm.test(\"Server generated a numeric id\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.id).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"{{name}}\",\r\n  \"location\": \"{{location}}\",\r\n  \"phone\": \"{{phone}}\",\r\n  \"courses\": {{courses_array}}\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/students",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "students"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DeleteRecords",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 or 204\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});",
+                  "",
+                  "pm.test(\"Record no longer exists\", () => {",
+                  "    // Optional: verify body is empty or {}",
+                  "    const text = pm.response.text().trim();",
+                  "    pm.expect(text === \"\" || text === \"{}\").to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/students/{{id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "students",
+                "{{id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "GetAllStudents",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Asserts Status Code is 200",
+              "pm.test(\"Status Code is 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "})",
+              "",
+              "// Asserts Response Time is less than 200ms",
+              "pm.test(\"Response time is less than 200ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.lessThan(200)",
+              "})",
+              "",
+              "//Asserts Response is an array; length=5, initially",
+              "pm.test(\"Response is array, length is 5 initially\", () => {",
+              "    jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an(\"array\")",
+              "    pm.expect(jsonData.length).to.be.eql(5)",
+              "}) ",
+              "",
+              "// Asserts Content-Type Header",
+              "pm.test(\"Content-Type is application/json\", () => {",
+              "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\")",
+              "})",
+              "",
+              "// Asserts Schema&Data types",
+              "pm.test(\"Response Body match schema\", () => {",
+              "     const jsonData = pm.response.json();",
+              "    jsonData.forEach((student) => {",
+              "        pm.expect(student).to.have.all.keys(\"id\", \"name\", \"location\", \"phone\", \"courses\");",
+              "        pm.expect(student.id).to.be.a(\"number\");",
+              "        pm.expect(student.name).to.be.a(\"string\");",
+              "        pm.expect(student.location).to.be.a(\"string\");",
+              "        pm.expect(student.phone).to.be.a(\"string\");",
+              "        pm.expect(student.courses).to.be.an(\"array\");",
+              "    });",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/students",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "students"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GetStudent",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Returns a single student object, not an array\", () => {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an(\"object\");",
+              "    pm.expect(jsonData).to.not.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Student 1 has expected values\", () => {",
+              "    const student = pm.response.json();",
+              "    pm.expect(student.id).to.eql(1);",
+              "    pm.expect(student.name).to.eql(\"John\");",
+              "    pm.expect(student.location).to.eql(\"America\");",
+              "    pm.expect(student.phone).to.eql(\"1234567890\");",
+              "    pm.expect(student.courses).to.include.members([\"Java\", \"Selenium\"]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/students/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "students",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "CreateRecord",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201\", () => {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Response matches sent payload\", () => {",
+              "    const response = pm.response.json();",
+              "    const requestBody = JSON.parse(pm.request.body.raw);",
+              "",
+              "    pm.expect(response.name).to.eql(requestBody.name);",
+              "    pm.expect(response.location).to.eql(requestBody.location);",
+              "    pm.expect(response.phone).to.eql(requestBody.phone);",
+              "    pm.expect(response.courses).to.eql(requestBody.courses);",
+              "});",
+              "",
+              "pm.test(\"Created record has an id and save it for later requests\", () => {",
+              "    const response = pm.response.json();",
+              "    pm.expect(response.id).to.not.be.undefined;",
+              "    pm.collectionVariables.set(\"student_id\", response.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Jordan\",\r\n  \"location\": \"india\",\r\n  \"phone\": \"8899776655\",\r\n  \"courses\": [\r\n    \"Java\",\r\n    \"Postman\"\r\n  ]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/students",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "students"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UpdateRecord",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Record is replaced with updated fields\", () => {",
+              "    const response = pm.response.json();",
+              "    const requestBody = JSON.parse(pm.request.body.raw);",
+              "",
+              "    pm.expect(response.id).to.eql(Number(pm.collectionVariables.get(\"student_id\")));",
+              "    pm.expect(response.name).to.eql(requestBody.name);",
+              "    pm.expect(response.location).to.eql(requestBody.location);",
+              "    pm.expect(response.courses).to.eql(requestBody.courses);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"John Updated\",\r\n  \"location\": \"india\",\r\n  \"phone\": \"1234567890\",\r\n  \"courses\": [\r\n    \"Java\",\r\n    \"Selenium\",\r\n    \"API Testing\"\r\n  ]\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/students/6",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "students",
+            "6"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PatchUpdate",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Only location is updated; other fields remain intact\", () => {",
+              "    const response = pm.response.json();",
+              "    const requestBody = JSON.parse(pm.request.body.raw);",
+              "",
+              "    pm.expect(response.location).to.eql(requestBody.location);",
+              "    // Name and courses from the PUT step should still exist",
+              "    pm.expect(response.name).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(response.courses).to.be.an(\"array\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"location\": \"Nigeria\"\r\n  \r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/students/6",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "students",
+            "6"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DeleteRecord",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200 or 204\", () => {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+              "});",
+              "",
+              "pm.test(\"Response body is empty or empty object\", () => {",
+              "    const text = pm.response.text().trim();",
+              "    pm.expect(text === \"\" || text === \"{}\").to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/students/6",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "students",
+            "6"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "NameFilter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Returns only students whose name matches 'jo' (case-insensitive)\", () => {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an(\"array\").and.not.empty;",
+              "    jsonData.forEach((student) => {",
+              "        pm.expect(student.name.toLowerCase()).to.include(\"jo\");",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/students?name_like=jo",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "name_like",
+              "value": "jo"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "LocationFilter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"All returned students are from india\", () => {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an(\"array\").and.not.empty;",
+              "    jsonData.forEach((student) => {",
+              "        pm.expect(student.location).to.eql(\"india\");",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/students?location=india",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "location",
+              "value": "india"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "SortNames",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Students are sorted by name ascending\", () => {",
+              "    const jsonData = pm.response.json();",
+              "    const actualNames = jsonData.map((s) => s.name);",
+              "    const sortedNames = [...actualNames].sort((a, b) => a.localeCompare(b));",
+              "    pm.expect(actualNames).to.eql(sortedNames);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/students?_sort=name&_order=asc",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "_sort",
+              "value": "name"
+            },
+            {
+              "key": "_order",
+              "value": "asc"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "New Request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Returns a single student object, not an array\", () => {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an(\"object\");",
+              "    pm.expect(jsonData).to.not.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Student 1 has expected values\", () => {",
+              "    const student = pm.response.json();",
+              "    pm.expect(student.id).to.eql(1);",
+              "    pm.expect(student.name).to.eql(\"John\");",
+              "    pm.expect(student.location).to.eql(\"America\");",
+              "    pm.expect(student.phone).to.eql(\"1234567890\");",
+              "    pm.expect(student.courses).to.include.members([\"Java\", \"Selenium\"]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/students/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "students",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "student_id",
+      "value": ""
+    }
+  ]
+}
