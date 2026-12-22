@@ -6,7 +6,7 @@ A staged, hands-on progression through API testing — from Postman fundamentals
 
 | Stage | Topic | Status | Folder |
 |---|---|---|---|
-| 01 | Postman Fundamentals: CRUD & Data-Driven Testing | ✅ Completed | [01-postman-fundamentals/students-api](./postman-fundamentals/) |
+| 01 | Postman Fundamentals: CRUD & Data-Driven Testing | ✅ Completed | [01-postman-fundamentals](./Postman-Fundamentals/) |
 
 ## Completed Stages
 

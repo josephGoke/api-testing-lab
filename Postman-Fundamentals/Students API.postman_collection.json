@@ -330,13 +330,13 @@
           }
         },
         "url": {
-          "raw": "{{base_url}}/students/6",
+          "raw": "{{base_url}}/students/{{student_id}}",
           "host": [
             "{{base_url}}"
           ],
           "path": [
             "students",
-            "6"
+            "{{student_id}}"
           ]
         }
       },
@@ -380,13 +380,13 @@
           }
         },
         "url": {
-          "raw": "{{base_url}}/students/6",
+          "raw": "{{base_url}}/students/{{student_id}}",
           "host": [
             "{{base_url}}"
           ],
           "path": [
             "students",
-            "6"
+            "{{student_id}}"
           ]
         }
       },
@@ -416,13 +416,13 @@
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "{{base_url}}/students/6",
+          "raw": "{{base_url}}/students/{{student_id}}",
           "host": [
             "{{base_url}}"
           ],
           "path": [
             "students",
-            "6"
+            "{{student_id}}"
           ]
         }
       },
